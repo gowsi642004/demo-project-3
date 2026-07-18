@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Payment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-black text-white min-h-screen flex items-center justify-center">
+
+<div class="bg-gray-900 p-10 rounded-2xl w-96">
+
+    <h1 class="text-3xl font-bold text-center text-red-500 mb-8"> Payment</h1>
+    <h2 class="text-xl mb-6"> Amount : ₹<span th:text="${amount}"></span></h2>
+
+    <form th:action="@{/pay}" method="post">
+
+        <input type="hidden" name="showId" th:value="${showId}">
+        <input type="hidden" name="seatId" th:value="${seatId}">
+
+        <select name="paymentMethod"
+                class="w-full p-3 rounded text-black">
+
+            <option>UPI</option>
+            <option>Card</option>
+            <option>Net Banking</option>
+
+        </select>
+
+        <button
+            class="w-full mt-6 bg-green-500 p-3 rounded">
+            Pay Now
+        </button>
+
+    </form>
+
+</div>
+
+</body>
+</html>

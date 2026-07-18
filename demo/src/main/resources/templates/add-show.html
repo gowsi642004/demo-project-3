@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Add Show</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-black text-white flex justify-center items-center min-h-screen">
+
+<form th:action="${show.id} == null ? @{/admin/saveShow} : @{/admin/updateShow}" th:object="${show}" method="post" class="bg-gray-900 p-8 rounded-xl w-[600px] space-y-4">
+
+    <h1 class="text-3xl font-bold text-center text-red-500">🎬 Add Show</h1>
+
+    <input type="hidden" th:field="*{id}">
+
+    <select th:field="*{movie}" class="w-full p-3 rounded bg-gray-800">
+        <option value="">Select Movie</option>
+        <option th:each="movie : ${movies}" th:value="${movie.id}"th:text="${movie.title}"></option>
+    </select>
+
+    <select th:field="*{theater}" class="w-full p-3 rounded bg-gray-800">
+        <option value="">Select Theater</option>
+        <option th:each="theater : ${theaters}"th:value="${theater.id}"th:text="${theater.name}"></option>
+    </select>
+
+    <input type="date"th:field="*{showDate}" class="w-full p-3 rounded bg-gray-800"> 
+    <input type="time"th:field="*{showTime}" class="w-full p-3 rounded bg-gray-800">
+
+    <input type="number" step="0.1" th:field="*{price}" placeholder="Ticket Price" class="w-full p-3 rounded bg-gray-800">
+
+    <select th:field="*{showStatus}" class="w-full p-3 rounded bg-gray-800">
+          <option value="">Select Status</option>
+         <option value="AVAILABLE">AVAILABLE </option>
+          <option value="CANCELLED">CANCELLED</option>
+   </select>
+
+    <button type="submit" class="w-full bg-red-500 py-3 rounded hover:bg-red-600" th:text="${show.id} == null ? 'Add Show' : 'Update Show'"> </button>
+
+</form>
+
+</body>
+</html>

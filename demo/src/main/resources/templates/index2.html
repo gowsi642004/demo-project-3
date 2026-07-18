@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MovieZone</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-black text-white">
+
+<!-- NAVBAR -->
+<nav class="bg-gray-950 shadow-lg">
+
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+        <h1 class="text-3xl font-bold text-red-500">🎬 MovieZone </h1>
+        <div class="space-x-6 hidden md:flex">
+            <a href="#" class="hover:text-red-400 transition">Home</a>
+            <a href="/movies" class="hover:text-red-400 transition">Movies</a>
+            <a href="#" class="hover:text-red-400 transition">Shows</a>
+        </div>
+        <button class="bg-red-500 px-5 py-2 rounded-lg hover:bg-red-600 transition"> Login </button>
+    </div>
+
+</nav>
+
+<section class="relative h-[90vh] flex items-center justify-center">
+
+    <img src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=1974&auto=format&fit=crop"class="absolute inset-0 w-full h-full object-cover opacity-40">
+
+    <div class="absolute inset-0 bg-black/70"></div>
+
+    <!-- Content -->
+    <div class="relative z-10 text-center px-6">
+
+        <h1 class="text-5xl md:text-7xl font-extrabold leading-tight">Experience Movies <br>
+            Like Never Before </h1>
+
+        <p class="mt-6 text-lg text-gray-300 max-w-2xl mx-auto"> Book tickets for the latest blockbuster movies,
+            choose your seats, and enjoy an unforgettable cinema experience. </p>
+
+        <div class="mt-8 flex flex-col md:flex-row gap-4 justify-center">
+            <button class="bg-red-500 hover:bg-red-600 px-8 py-3 rounded-lg text-lg font-semibold transition">
+                Book Tickets </button>
+
+            <button class="border border-white hover:bg-white hover:text-black px-8 py-3 rounded-lg text-lg font-semibold transition">
+                Explore Movies</button>
+        </div>
+
+    </div>  </section>
+
+
+<!-- NOW SHOWING -->
+<section class="max-w-7xl mx-auto px-6 py-16">
+
+    <div class="flex items-center justify-between mb-8">
+        <h2 class="text-3xl font-bold"> Now Showing </h2>
+        <a href="#" class="text-red-400 hover:text-red-500"> View All </a>
+    </div>
+
+    <!-- Movie Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+
+        <!-- Card -->
+        <div th:each="movie : ${movies}" class="bg-gray-900 rounded-2xl overflow-hidden shadow-lg hover:scale-105 transition duration-300">
+
+            <img src="https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?q=80&w=1974&auto=format&fit=crop"
+                 class="h-72 w-full object-cover">
+
+            <div class="p-5">
+
+                <h3 th:text="${movie.title}" class="text-xl font-semibold"></h3>
+                <p th:text="${movie.language}" class="text-gray-400 mt-2"></p>
+                <p th:text="${movie.duration}" class="text-gray-400 mt-2"></p>
+
+                <button class="mt-5 w-full bg-red-500 py-2 rounded-lg hover:bg-red-600 transition">
+                    Book Now  </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- FOOTER -->
+<footer class="bg-gray-950 mt-10">
+
+    <div class="max-w-7xl mx-auto px-6 py-8 text-center text-gray-400">
+        <h2 class="text-2xl font-bold text-red-500 mb-3">🎬 MovieZone</h2>
+        <p>Your ultimate destination for booking movie tickets online. </p>
+        <p class="mt-4 text-sm"> © 2026 MovieZone. All rights reserved.</p>
+    </div>
+
+</footer>
+
+</body>
+</html>

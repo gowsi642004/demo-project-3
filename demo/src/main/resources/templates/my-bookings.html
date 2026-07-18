@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>My Bookings</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-black text-white min-h-screen">
+
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<section class="max-w-6xl mx-auto px-6 py-12">
+
+    <h1 class="text-4xl font-bold mb-10 text-red-500">My Bookings</h1>
+
+     <div th:if="${#lists.isEmpty(bookings)}"class="bg-gray-900 p-10 rounded-2xl text-center text-gray-400">
+        No bookings yet. </div>
+
+    <div class="grid gap-6">
+
+        <div th:each="booking : ${bookings}"class="bg-gray-900 p-6 rounded-2xl border border-gray-800">
+
+            <h2 class="text-2xl font-bold text-white"th:text="${booking.show.movie.title}"></h2>
+
+            <div class="mt-4 space-y-2 text-gray-300">
+                <p>🎬 Theater :<span th:text="${booking.show.theater.name}"></span></p>
+                <p>📅 Date :<span th:text="${booking.show.showDate}"></span></p>
+                <p>🕒 Time : <span th:text="${booking.show.showTime}"></span></p>
+                <p>💺 Seat :<span th:each="seat : ${booking.seats}" th:text="${seat.seatNumber + ' '}"></span></p>
+                 <p>✅ Status :<span th:if="${booking.status.name() == 'CONFIRMED'}" class="text-green-400" th:text="${booking.status}"></span>
+                       <span th:if="${booking.status.name() == 'CANCELLED'}" class="text-red-400"th:text="${booking.status}">
+                      </span> </p>
+            </div> <br>
+
+             <form th:if="${booking.status.name() == 'CONFIRMED'}" th:action="@{/cancelBooking/{id}(id=${booking.id})}" method="post"  onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+                   <button type="submit" class="bg-red-500 hover:bg-red-600 px-6 py-3 rounded-xl font-semibold">
+                        Cancel Booking</button>
+            </form>
+
+            <div th:if="${booking.status.name() == 'CANCELLED'}" class="text-red-400 font-semibold mt-3">
+                 Booking Cancelled  </div>
+
+        </div> </div>
+
+</section>
+
+</body>
+</html>

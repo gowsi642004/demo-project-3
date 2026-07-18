@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Shows</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-black text-white p-10">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div> <br> <br>
+
+<div class="flex justify-between items-center mb-8">
+    <h1 class="text-4xl font-bold text-red-500">🎬 Show </h1>
+    <a th:href="@{/admin/addShow}"class="bg-red-500 px-5 py-3 rounded-lg hover:bg-red-600">+ Add Show </a>
+</div>
+
+<div class=" flex flex-wrap gap-6">
+
+    <div th:each="show : ${shows}"class="bg-gray-900 w-[400px] p-6 rounded-2xl">
+
+        <h2 th:text="${show.movie.title}" class="text-2xl font-bold"></h2>
+
+        <p class="mt-2 text-gray-400">Theater: <span th:text="${show.theater.name}"></span> </p>
+
+        <p class="mt-2 text-gray-400"> Status: <span th:text="${show.showStatus}"></span> </p>
+
+        <p class="mt-2 text-gray-400"> Time:<span th:text="${#temporals.format(show.showTime, 'hh:mm a')}" ></span></p>
+
+         <p class="mt-2 text-gray-400"> Date: <span th:text="${show.showDate}"></span> </p>
+
+        <p class="mt-2 text-gray-400"> Price: ₹<span th:text="${show.price}"></span> </p> <br>
+
+        <a th:href="@{/bookSeats/{id}(id=${show.id})}" class="bg-green-500 px-4 py-2 rounded-lg hover:bg-green-600">
+             Book Seats </a>  <br>
+             
+        <div class="flex gap-3 mt-5">
+            <a th:href="@{/admin/editShow/{id}(id=${show.id})}" class="bg-blue-500 px-4 py-2 rounded-lg hover:bg-blue-600">
+                Edit</a>
+            <a th:href="@{/admin/deleteShow/{id}(id=${show.id})}" onclick="return confirm('Delete this show?')"
+               class="bg-red-500 px-4 py-2 rounded-lg hover:bg-red-600">
+                Delete</a>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

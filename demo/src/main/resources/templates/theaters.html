@@ -1,0 +1,62 @@
+
+ <!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Theaters</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-black min-h-screen text-white">
+<div th:replace="~{fragments/navbar :: navbar}"></div> <br> <br>
+
+<div class="container mx-auto p-8">
+
+    <div class="flex justify-between items-center mb-8">
+        <h1 class="text-4xl font-bold text-red-500">Theater Management </h1>
+        <a th:href="@{/admin/addTheater}" class="bg-red-600 hover:bg-red-700 px-5 py-2 rounded-lg font-semibold transition">
+            Add Theater </a>
+    </div>
+
+    <div class="bg-gray-900 rounded-2xl shadow-2xl overflow-hidden border border-gray-800">
+
+        <table class="w-full text-left">
+
+            <thead class="bg-grey-600 text-white">
+            <tr>
+                <th class="p-4">ID</th>
+                <th class="p-4">Theater Name</th>
+                <th class="p-4">Location</th>
+                <th class="p-4">Manage Actions</th>
+                <th class="p-4">Actions</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="theater : ${theaters}"class="border-b border-gray-800 hover:bg-gray-800 transition">
+
+                <td class="p-4"th:text="${theater.id}"></td>
+                <td class="p-4 font-semibold" th:text="${theater.name}"></td>
+                <td class="p-4 text-gray-300" th:text="${theater.location}"></td>
+
+                <td class="p-4">
+                        <a th:href="@{/admin/theaterDetails/{id}(id=${theater.id})}"class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg text-sm transition">
+                            Manage Theater </a>
+                </td>
+
+                <td class="p-4 space-x-2">
+                    <a th:href="@{/admin/editTheater/{id}(id=${theater.id})}"class="bg-yellow-500 hover:bg-yellow-600 text-black px-4 py-2 rounded-lg text-sm font-semibold transition">
+                        Edit</a>
+                    <a th:href="@{/admin/deleteTheater/{id}(id=${theater.id})}" onclick="return confirm('Are you sure that you want to Delete this Theater?')" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg text-sm transition">
+                        Delete </a>
+                </td>
+
+            </tr></tbody> </table>
+
+    </div> </div>
+
+</body>
+</html>
+
+ 

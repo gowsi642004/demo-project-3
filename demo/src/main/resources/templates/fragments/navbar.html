@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Navbar Fragment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body>
+
+<nav th:fragment="navbar" class="bg-gray-950 shadow-lg">
+
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+
+        <h1 class="text-3xl font-bold text-red-500"> 🎬 MovieZone</h1>
+
+        <div class="space-x-6 hidden md:flex items-center">
+
+            <a th:href="@{/}" class="hover:text-red-400 transition"> Home </a>
+            <a th:href="@{/showMovies}" class="hover:text-red-400 transition"> Movies</a>
+           
+
+            <a sec:authorize="isAuthenticated()" th:href="@{/myBookings}"
+               class="hover:text-red-400 transition">
+                My Bookings
+            </a>
+
+            <a sec:authorize="isAuthenticated()"
+               th:href="@{/profile}"
+               class="hover:text-red-400 transition">
+                Profile
+            </a>
+
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}" class="hover:text-red-400 transition">
+                Admin Dashboard </a>
+          
+            <a sec:authorize="isAnonymous()" th:href="@{/login}" class="hover:text-red-500 transition">
+                Login</a>
+
+            <a sec:authorize="isAnonymous()" th:href="@{/register}" class="hover:text-red-500 transition">
+                Register </a>
+
+            <!-- <span sec:authorize="isAuthenticated()" class="text-yellow-400 font-semibold">
+                👋 Hi, <span th:text="${#authentication.principal.username}"></span></span> -->
+
+            <a sec:authorize="isAuthenticated()" th:href="@{/logout}" class="text-red-500 hover:text-red-400 transition">
+                Logout </a>
+
+        </div>
+
+    </div>
+
+</nav>
+
+</body>
+</html>

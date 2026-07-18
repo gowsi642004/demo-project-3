@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Seats</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-black min-h-screen text-white">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div> <br> <br>
+
+<div class="container mx-auto p-8">
+
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold text-red-500"> Seats List</h1>
+        <a th:href="@{/admin/addSeat}" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg"> Add Seat   </a>
+    </div>
+
+    <div class="bg-gray-900 rounded-2xl shadow-2xl overflow-hidden border border-gray-800">
+
+     <table class="w-full text-left border-collapse">
+         <thead class="bg-gray-600 text-white">
+              <tr>
+                <th class="p-4">ID</th>
+                <th class="p-4">Seat Number</th>
+                <th class="p-4">Status</th>
+                <th class="p-4">Theater</th>
+                <th class="p-4">Actions</th>
+             </tr>
+        </thead>
+
+        <tbody>
+
+            <tr th:each="seat : ${seats}"class="border-b border-gray-800 hover:bg-gray-800 transition">
+
+                <td class="p-4" th:text="${seat.id}"></td>
+                <td class="p-4" th:text="${seat.seatNumber}"></td>
+                <td class="p-4" th:text="${seat.seatStatus}"></td>
+                <td class="p-4"th:text="${seat.theater != null ? seat.theater.name : 'No Theater'}"></td>
+
+                <td class="p-4 space-x-2">
+
+                    <a th:href="@{/admin/editSeat/{id}(id=${seat.id})}" class="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded">
+                        Edit</a>
+                    <a th:href="@{/admin/deleteSeat/{id}(id=${seat.id})}" onclick="return confirm('Are you sure that you want to Delete this Seat?')" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded">
+                        Delete</a>
+
+                </td>
+            </tr> </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>
