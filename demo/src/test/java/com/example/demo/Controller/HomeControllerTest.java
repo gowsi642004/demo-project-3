@@ -1,6 +1,7 @@
 
 package com.example.demo.Controller;
 import static org.mockito.ArgumentMatchers.any;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.never;
@@ -17,14 +18,17 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import org.mockito.ArgumentCaptor;
 import com.example.demo.Entity.Movie;
 import com.example.demo.Entity.Role;
 import com.example.demo.Entity.Show;
 import com.example.demo.Entity.Theater;
 import com.example.demo.Entity.User;
+import com.example.demo.Config.SecurityConfig;
 import com.example.demo.Repository.MovieRepository;
 import com.example.demo.Repository.RoleRepository;
 import com.example.demo.Repository.ShowRepository;
@@ -35,6 +39,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 
 
 @WebMvcTest(HomeController.class)
+@Import(SecurityConfig.class)
 class HomeControllerTest {
 
     @Autowired
@@ -199,7 +204,8 @@ void testRegisterPage() throws Exception {
     mockMvc.perform(get("/register"))
             .andExpect(status().isOk())
             .andExpect(view().name("register"))
-            .andExpect(model().attributeExists("user"));
+            .andExpect(model().attributeExists("user"))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("ROLE_ADMIN")));
 
     System.out.println("Register Page Loaded Successfully");
     System.out.println("testRegisterPage PASSED");
@@ -240,6 +246,68 @@ void testSaveUser() throws Exception {
     System.out.println("User Saved Successfully");
     System.out.println("testSaveUser PASSED");
     System.out.println("========================================");
+}
+
+@Test
+@WithMockUser
+void testSaveAdminUser() throws Exception {
+
+    Role adminRole = new Role();
+    adminRole.setId(2L);
+    adminRole.setName("ROLE_ADMIN");
+
+    when(roleRepository.findByName("ROLE_ADMIN")).thenReturn(null);
+    when(roleRepository.save(any(Role.class))).thenReturn(adminRole);
+    when(passwordEncoder.encode("123456")).thenReturn("encodedPassword");
+
+    mockMvc.perform(post("/saveUser")
+            .with(csrf())
+            .param("name", "Admin")
+            .param("email", "admin@example.com")
+            .param("password", "123456")
+            .param("phone", "")
+            .param("role", "ROLE_ADMIN"))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/login"));
+
+    ArgumentCaptor<User> savedUser = ArgumentCaptor.forClass(User.class);
+    verify(userRepository).save(savedUser.capture());
+    assertTrue(savedUser.getValue().getRoles().contains(adminRole));
+    verify(roleRepository).save(any(Role.class));
+}
+
+@Test
+@WithMockUser
+void testSaveUserRejectsUnrecognizedRole() throws Exception {
+
+    mockMvc.perform(post("/saveUser")
+            .with(csrf())
+            .param("name", "Attacker")
+            .param("email", "attacker@example.com")
+            .param("password", "123456")
+            .param("phone", "")
+            .param("role", "ROLE_SUPERADMIN"))
+            .andExpect(status().isOk())
+            .andExpect(view().name("register"))
+            .andExpect(model().attributeHasErrors("user"));
+
+    verify(roleRepository, never()).findByName("ROLE_SUPERADMIN");
+    verify(userRepository, never()).save(any(User.class));
+}
+
+@Test
+@WithMockUser(roles = "USER")
+void testUserDashboard() throws Exception {
+    mockMvc.perform(get("/user/dashboard"))
+            .andExpect(status().isOk())
+            .andExpect(view().name("user-dashboard"));
+}
+
+@Test
+@WithMockUser(roles = "ADMIN")
+void testAdminCannotOpenUserDashboard() throws Exception {
+    mockMvc.perform(get("/user/dashboard"))
+            .andExpect(status().isForbidden());
 }
 
 @Test

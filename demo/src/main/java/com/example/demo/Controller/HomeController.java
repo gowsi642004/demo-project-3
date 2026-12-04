@@ -52,6 +52,11 @@ public class HomeController {
         return "home";
     }
 
+    @GetMapping("/user/dashboard")
+    public String userDashboard() {
+        return "user-dashboard";
+    }
+
     @GetMapping("/movie/{id}")
 public String movieDetails( @PathVariable Long id, Model model) {
 
@@ -138,10 +143,17 @@ public String login() {
              return "register";
          }
 
-         Role userRole = roleRepository.findByName("ROLE_USER");
-         if (userRole == null) {
-             bindingResult.reject("role.missing", "Registration is temporarily unavailable");
+         if (!"ROLE_USER".equals(role) && !"ROLE_ADMIN".equals(role)) {
+             bindingResult.reject("role.invalid", "Select a valid account role");
+             model.addAttribute("selectedRole", role);
              return "register";
+         }
+
+         Role userRole = roleRepository.findByName(role);
+         if (userRole == null) {
+             userRole = new Role();
+             userRole.setName(role);
+             userRole = roleRepository.save(userRole);
          }
 
          user.setName(user.getName().trim());

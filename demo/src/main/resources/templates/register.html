@@ -43,7 +43,17 @@
             <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="mt-2 text-sm text-red-400"></p>
         </div>
 
-        <input type="hidden" name="role" value="ROLE_USER">
+        <div>
+            <label for="role" class="block mb-2 text-gray-300">Role</label>
+            <select id="role" name="role" required
+                    class="w-full p-4 rounded-xl bg-gray-800 border border-gray-700 focus:outline-none focus:border-red-500">
+                <option value="ROLE_USER" th:selected="${selectedRole == null || selectedRole == 'ROLE_USER'}">User</option>
+                <option value="ROLE_ADMIN" th:selected="${selectedRole == 'ROLE_ADMIN'}">Admin</option>
+            </select>
+            <p th:if="${#fields.hasGlobalErrors()}" th:each="error : ${#fields.globalErrors()}"
+               th:text="${error}" class="mt-2 text-sm text-red-400"></p>
+        </div>
+
         <button type="submit"
                 class="w-full bg-red-500 hover:bg-red-600 transition duration-300 py-4 rounded-xl text-lg font-bold">
             Register
