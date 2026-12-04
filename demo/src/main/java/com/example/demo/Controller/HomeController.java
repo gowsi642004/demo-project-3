@@ -14,6 +14,9 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import jakarta.validation.Valid;
+import org.springframework.validation.BindingResult;
 import com.example.demo.Entity.Movie;
 import com.example.demo.Entity.Role;
 import com.example.demo.Entity.Show;
@@ -119,18 +122,39 @@ public String login() {
     }
 
     @PostMapping("/saveUser")
-    public String saveUser(@ModelAttribute User user,@RequestParam String role) {
+     public String saveUser(@Valid @ModelAttribute("user") User user,
+                            BindingResult bindingResult,
+                            @RequestParam(required = false) String role,
+                            RedirectAttributes redirectAttributes,
+                            Model model) {
 
-      Role userRole = roleRepository.findByName(role);
-      if (userRole == null) {
-    throw new RuntimeException("Role not found");
-}
-    user.getRoles().add(userRole);
-    user.setPassword(passwordEncoder.encode(user.getPassword()));
+         if (bindingResult.hasErrors()) {
+             return "register";
+         }
 
-        userRepository.save(user);
-        return "redirect:/login";
-    }
+         String email = user.getEmail().trim().toLowerCase();
+         if (userRepository.existsByEmail(email)) {
+             bindingResult.rejectValue("email", "email.exists", "An account with this email already exists");
+             return "register";
+         }
+
+         Role userRole = roleRepository.findByName("ROLE_USER");
+         if (userRole == null) {
+             bindingResult.reject("role.missing", "Registration is temporarily unavailable");
+             return "register";
+         }
+
+         user.setName(user.getName().trim());
+         user.setEmail(email);
+         user.setPhone(user.getPhone() == null ? "" : user.getPhone().trim());
+         user.getRoles().clear();
+         user.getRoles().add(userRole);
+         user.setPassword(passwordEncoder.encode(user.getPassword()));
+
+         userRepository.save(user);
+         redirectAttributes.addFlashAttribute("success", "Account created successfully. Please login.");
+         return "redirect:/login";
+     }
 
     @GetMapping("/forgot-password")
 public String forgotPasswordPage() {

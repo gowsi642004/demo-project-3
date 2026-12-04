@@ -3,6 +3,7 @@ package com.example.demo.Controller;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -239,6 +240,44 @@ void testSaveUser() throws Exception {
     System.out.println("User Saved Successfully");
     System.out.println("testSaveUser PASSED");
     System.out.println("========================================");
+}
+
+@Test
+@WithMockUser
+void testSaveUserRejectsInvalidData() throws Exception {
+
+    mockMvc.perform(post("/saveUser")
+            .with(csrf())
+            .param("name", "")
+            .param("email", "not-an-email")
+            .param("password", "123")
+            .param("phone", "")
+            .param("role", "ROLE_USER"))
+            .andExpect(status().isOk())
+            .andExpect(view().name("register"))
+            .andExpect(model().attributeHasFieldErrors("user", "name", "email", "password"));
+
+    verify(userRepository, never()).save(any(User.class));
+}
+
+@Test
+@WithMockUser
+void testSaveUserRejectsDuplicateEmail() throws Exception {
+
+    when(userRepository.existsByEmail("gowsi@gmail.com")).thenReturn(true);
+
+    mockMvc.perform(post("/saveUser")
+            .with(csrf())
+            .param("name", "Gowsi")
+            .param("email", "Gowsi@gmail.com")
+            .param("password", "123456")
+            .param("phone", "")
+            .param("role", "ROLE_USER"))
+            .andExpect(status().isOk())
+            .andExpect(view().name("register"))
+            .andExpect(model().attributeHasFieldErrors("user", "email"));
+
+    verify(userRepository, never()).save(any(User.class));
 }
 
 @Test

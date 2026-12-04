@@ -17,6 +17,11 @@
         <p class="text-gray-400 mt-3"> Login to continue booking your favorite movies </p>
     </div>
 
+    <div th:if="${success}"
+         th:text="${success}"
+         class="mb-6 rounded-xl border border-green-600 bg-green-950 px-4 py-3 text-green-300 text-center">
+    </div>
+
     <form th:action="@{/login}" method="post" class="space-y-6">
 
         <input type="hidden" name="showId" th:value="${showId}">
